@@ -109,9 +109,10 @@
                 : "Egzamin został dodany!"
             );
 
-            if (!examId) {
+            window.location.href = "{% url 'kalendarz' %}";
+            /*if (!examId) {
                 form.reset();
-            }
+            }*/
 
         } catch (error) {
             console.error(error);
@@ -149,7 +150,7 @@
 
                 alert("Egzamin został usunięty!");
 
-                window.location.href = "{% url 'examForm' %}";
+                window.location.href = "{% url 'kalendarz' %}";
 
             } catch (error) {
                 console.error(error);
