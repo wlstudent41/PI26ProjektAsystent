@@ -30,9 +30,10 @@ urlpatterns = [
 
     path('', views.index, name="index"),
 
-    path('api/randomporada', views.apiRandomPorada, name="api/randomporada"),
-    path('api/randomprzesad', views.apiRandomPrzesad, name="api/randomprzesad"),
-    path('api/przesady', views.apiPrzesady, name="api/przesady"),
-    path('api/egzaminy', views.apiEgzaminy, name="api/egzaminy"), #get i post w view
+    path('api/randomporada/', views.apiRandomPorada, name="api/randomporada"),
+    path('api/randomprzesad/', views.apiRandomPrzesad, name="api/randomprzesad"),
+    path('api/przesady/', views.apiPrzesady, name="api/przesady"),
+    path('api/egzaminy/', views.apiEgzaminy, name="api/egzaminy"), #get i post w view
+    path('api/egzaminy/<int:examId>/', views.apiEgzaminyId, name="api/egzaminy/id") #patch i delete z id
     
 ]

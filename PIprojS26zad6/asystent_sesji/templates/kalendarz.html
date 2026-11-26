@@ -10,6 +10,7 @@
 {% block content %}
 <div class="calendar-container">
     <h2>Nadchodzące Egzaminy</h2>
+    <p>Chcesz edytować egzamin? Kliknij w niego</p>
     
     <table class="exam-table">
         <thead>
@@ -19,7 +20,6 @@
                 <th>Godzina</th>
                 <th>Miejsce</th>
                 <th>Typ</th>
-                <th></th>
             </tr>
         </thead>
         <tbody id="tableExams">
@@ -40,6 +40,11 @@
     </div>
 
     <div>
+        <h3>Dodaj egzamin</h3>
+        <button id="addButton">Dodaj</button>
+    </div>
+
+    <div>
         <h3>Pobierz do CSV</h3>
         Delimiter: <select id="exportDelimiter">
             <option value=";">Semicolon ;</option>
@@ -53,6 +58,11 @@
 
 {% block extra_js %}
 <script>
+    const addButton = document.getElementById("addButton")
+    addButton.addEventListener("click", function(e) {
+        window.location.href = "/examform/";
+    })
+
     const selectFilter = document.getElementById("filterSelect");
     const selectText = document.getElementById("filterText");
 
@@ -149,9 +159,9 @@
             tr.appendChild(tdMiejsce)
             tr.appendChild(tdTyp)
 
-            // button edit
-            let tdButton = document.createElement("td")
-            tdButton.innerHTML = `<form action = "/examform/${item.id}"`
+            tr.addEventListener("click", function(e) {
+                window.location.href = `/examform/?id=${item.id}`;
+            })
 
             tableExams.appendChild(tr)
         })

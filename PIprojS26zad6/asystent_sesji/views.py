@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.http import JsonResponse
 from django.template import loader
@@ -31,8 +31,18 @@ def index(request):
     return render(request, "index.html")
 
 def examForm(request):
-    #todo : w linku jest id do rekordu, wtedy edycja (+ opcja usun). Jesli brak id, to tworzenie nowego.
-    return render(request, "formExam.html", context)
+    #if in the url there is ?id=<id>, you edit that resource (and can delete it)
+    #if its absent, youre making a new one
+
+    examId = request.GET.get("id")
+    
+    examData = None
+    if examId:
+        examData = models.Egzamin.objects.filter(id=examId).first()
+        if examData is None:
+            return redirect("examForm")
+
+    return render(request, "formExam.html", {"examData" : examData})
 
 # zwraca jedna losowa porade
 def apiRandomPorada(request):
@@ -74,6 +84,7 @@ from django.views.decorators.csrf import csrf_exempt
 @csrf_exempt
 # get zwraca liste egzaminow posortowana po dacie (najpierw najblizsze, potem dalsze)
 # post tworzy nowy egzamin w bazie
+# patch edytuje obecny
 def apiEgzaminy(request):
     print("REQUEST EGZAMINY: " + request.method)
     if request.method == "GET":
@@ -122,3 +133,26 @@ def apiEgzaminy(request):
         nowyEgzamin.save()
 
         return JsonResponse(True, safe=False)
+
+def apiEgzaminyId(request, examId):
+    print("REQUEST EGZAMINY ID: " + request.method)
+
+    egzamin = get_object_or_404(models.Egzamin, id=examId)
+
+    if request.method == "PATCH":
+        try:
+            dane = json.loads(request.body)
+        except:
+            return JsonResponse({"error": "Nieprawidłowy JSON"}, status=400)
+
+        for field in ["przedmiot", "data", "godzina", "miejsce", "typ"]:
+            if field in dane:
+                setattr(egzamin, field, dane[field])
+
+        egzamin.save()
+
+        return JsonResponse({"success":True, "message": "Egzamin został zaktualizowany"})
+    if request.method == "DELETE":
+        egzamin.delete()
+
+        return JsonResponse({"success":True, "message":"Egzamin został usunięty"})
