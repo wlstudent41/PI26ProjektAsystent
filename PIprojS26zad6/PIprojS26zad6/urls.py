@@ -26,6 +26,8 @@ urlpatterns = [
     #path('porada/', views.porada),
     path('przesad/', views.przesad, name="przesad"),
 
+    path('examform/', views.examForm, name="examForm"),
+
     path('', views.index, name="index"),
 
     path('api/randomporada', views.apiRandomPorada, name="api/randomporada"),

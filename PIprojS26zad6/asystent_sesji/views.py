@@ -30,6 +30,10 @@ def przesad(request):
 def index(request):
     return render(request, "index.html")
 
+def examForm(request):
+    #todo : w linku jest id do rekordu, wtedy edycja (+ opcja usun). Jesli brak id, to tworzenie nowego.
+    return render(request, "formExam.html", context)
+
 # zwraca jedna losowa porade
 def apiRandomPorada(request):
     lastIndex  = models.Porada.objects.count() - 1
