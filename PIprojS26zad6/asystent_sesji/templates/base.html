@@ -15,6 +15,17 @@
             <a href="{% url 'index' %}">Strona Główna</a>
             <a href="{% url 'kalendarz' %}">Kalendarz Egzaminów</a>
             <a href="{% url 'przesad' %}">Przesądy</a>
+            <a href="{% url 'events' %}">Eventy</a>
+            {% if user.is_authenticated %}
+                <a href="/accounts/profile">Account</a>
+
+                <form method="post" action="{% url 'logout' %}" id="logoutForm">
+                    {% csrf_token %}
+                </form>
+                <a href="#" id="logoutAnchor">Log out</a>
+            {% else %}
+                <a href="/accounts/login">Login/Register</a>
+            {% endif %}
         </nav>
     </header>
 
@@ -27,6 +38,15 @@
         <p>&copy; Asystent Sesji - Wsparcie podczas egzaminów</p>
     </footer>
 
-    {% block extra_js %}{% endblock %}
+    {% block extra_js %}
+    <script>
+        let logoutForm = document.getElementById("logoutForm")
+        let logoutAnchor = document.getElementById("logoutAnchor")
+        logoutAnchor.addEventListener("click", function(e) {
+            logoutForm.submit()
+            return false
+        })
+    </script>
+    {% endblock %}
 </body>
 </html>

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% if form.errors %}
+<p>There's an error in your data. Please try again.</p>
+{% endif %}
+
+<p><a href="/accounts/login">Already have an account? Login here!!</a></p>
+<form method="post" action="{% url 'register' %}">
+    {% csrf_token %}
+    <table>
+    <tr>
+        <td>{{ form.username.label_tag }}</td>
+        <td>{{ form.username }}</td>
+    </tr>
+    <tr>
+        <td>{{ form.email.label_tag }}</td>
+        <td>{{ form.email }}</td>
+    </tr>
+    <tr>
+        <td>{{ form.password.label_tag }}</td>
+        <td>{{ form.password }}</td>
+    </tr>
+    </table>
+
+    <input type="submit" value="register">
+    <input type="hidden" name="next" value="{{ next }}">
+</form>
+
+{% endblock %}

@@ -1,0 +1,88 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>{{ event.title }}</h1>
+<p>{{ event.description }}</p>
+
+<p><strong>Date:</strong> {{ event.date }}</p>
+<p><strong>Created by:</strong> {{ event.creator.username }}</p>
+
+<p><strong>Assigned users:</strong>
+    {% for assigned_user in event.assigned_users.all %}
+        {{ assigned_user.username }}{% if not forloop.last %}, {% endif %}
+    {% empty %}
+        Nobody assigned
+    {% endfor %}
+</p>
+
+{% if user.is_authenticated %}
+    <form method="post" action="{% url 'eventAssign' event.id %}">
+        {% csrf_token %}
+
+        {% if user in event.assigned_users.all %}
+            <button type="submit">Unassign myself</button>
+        {% else %}
+            <button type="submit">Assign myself</button>
+        {% endif %}
+    </form>
+{% else %}
+    <p><a href="/accounts/login">Log in</a> to assign yourself.</p>
+{% endif %}
+
+<hr>
+
+<h3>Votes: {{ event.score }}</h3>
+
+{% if user.is_authenticated %}
+    <form method="post" action="{% url 'eventVote' event.id %}">
+        {% csrf_token %}
+        <button type="submit" name="value" value="1">✅Yeah</button>
+        <button type="submit" name="value" value="-1">❌Nah</button>
+    </form>
+{% else %}
+    <p><a href="/accounts/login">Log in</a> to vote.</p>
+{% endif %}
+
+<hr>
+
+<h2>Comments</h2>
+
+{% if user.is_authenticated %}
+    <form method="post" action="{% url 'commentAdd' event.id %}">
+        {% csrf_token %}
+        <textarea name="content" placeholder="Write a comment..." required></textarea>
+        <button type="submit">Add comment</button>
+    </form>
+{% else %}
+    <p><a href="/accounts/login">Log in</a> to comment.</p>
+{% endif %}
+
+<hr>
+
+{% for comment in comments %}
+
+    <div>
+        <p><strong>{{ comment.author.username }}</strong></p>
+        <p>{{ comment.content }}</p>
+        <small>{{ comment.created_at }}</small>
+
+        <p>Votes: {{ comment.score }}</p>
+
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'commentVote' comment.id %}">
+                {% csrf_token %}
+                <button type="submit" name="value" value="1">✅</button>
+                <button type="submit" name="value" value="-1">❌</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <hr>
+
+{% empty %}
+    <p>No comments yet. Be the first!</p>
+{% endfor %}
+
+{% endblock %}

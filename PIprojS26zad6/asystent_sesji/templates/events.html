@@ -1,0 +1,31 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Events</h1>
+
+{% for event in events %}
+
+    <div class="event">
+        <h2>
+            <a href="{% url 'eventDetail' event.id %}">
+                {{ event.title }}
+            </a>
+        </h2>
+
+
+        <p><strong>Date:</strong> {{ event.date }}</p>
+
+        <p><strong>Created by:</strong> {{ event.creator.username }}</p>
+
+        <p><strong>Score:</strong> {{ event.score|default:0 }}</p>
+
+        <hr>
+    </div>
+
+{% empty %}
+    <p>No events yet!</p>
+{% endfor %}
+
+{% endblock %}

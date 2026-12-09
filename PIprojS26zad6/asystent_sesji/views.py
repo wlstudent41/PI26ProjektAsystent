@@ -8,7 +8,20 @@ import json
 from django.core import serializers
 import random
 
+from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
+#if not logged in redirect to /
+#@login_required(login_url='/') 
+
+from django.contrib.auth.models import User
+from django.contrib.auth import login
+from django.contrib.auth.forms import AuthenticationForm
+
+from django.db.models import Sum
+
 from . import models
+
+from .forms import RegistrationForm
 
 
 # Create your views here.
@@ -43,6 +56,110 @@ def examForm(request):
             return redirect("examForm")
 
     return render(request, "formExam.html", {"examData" : examData})
+
+def eventList(request):
+    events = models.Event.objects.annotate(score=Sum("votes__value")).order_by("-date")
+
+    return render(request, "events.html", {
+        "events": events
+    })
+
+def eventDetail(request, event_id):
+    event = get_object_or_404(models.Event, id=event_id)
+
+    event.score = event.votes.aggregate(total=Sum("value"))["total"] or 0
+
+    comments = event.comments.all().order_by("-created_at")
+
+    for comment in comments:
+        comment.score = comment.votes.aggregate(total=Sum("value"))["total"] or 0
+
+    return render(request, "event.html", {
+        "event": event,
+        "comments": comments,
+    })
+
+@login_required
+@require_POST
+def commentAdd(request, event_id):
+    event = get_object_or_404(models.Event, id=event_id)
+
+    content = request.POST.get("content", "").strip()
+
+    if content:
+        models.Comment.objects.create(event=event, author=request.user, content=content)
+
+    return redirect("eventDetail", event_id=event.id)
+
+@login_required
+@require_POST
+def eventVote(request, event_id):
+    event = get_object_or_404(models.Event, id=event_id)
+
+    value = request.POST.get("value")
+
+    if value not in ["1", "-1"]:
+        return redirect("eventDetail", event_id=event.id)
+    
+    models.EventVote.objects.update_or_create(event=event, user=request.user, defaults={"value":int(value)})
+
+    return redirect("eventDetail", event_id=event.id)
+
+@login_required
+@require_POST
+def commentVote(request, comment_id):
+    comment = get_object_or_404(models.Comment, id=comment_id)
+
+    value = request.POST.get("value")
+
+    if value not in ["1", "-1"]:
+        return redirect("eventDetail", event_id=comment.event.id)
+
+    models.CommentVote.objects.update_or_create(comment=comment, user=request.user, defaults={"value":int(value)})
+
+    return redirect("eventDetail", event_id=comment.event.id)
+
+@login_required
+@require_POST
+def eventAssignToggle(request, event_id):
+    event = get_object_or_404(models.Event, id=event_id)
+
+    if event.assigned_users.filter(id=request.user.id).exists():
+        event.assigned_users.remove(request.user)
+    else:
+        event.assigned_users.add(request.user)
+
+    return redirect("eventDetail", event_id=event.id)
+
+def userProfile(request):
+    if request.method == "GET":
+        return render (request, "profile.html")
+
+def userRegister(request):
+    if request.method == 'POST':
+        form = RegistrationForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('profile')
+
+    else:
+        form = RegistrationForm()
+
+    return render(request, 'register.html', {'form': form})
+
+def userLogin(request):
+    if request.method == "POST":
+        form = AuthenticationForm(data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            return redirect("index")
+    else:
+        form = AuthenticationForm()
+
+    return render(request, "login.html", {"form":form})
 
 # zwraca jedna losowa porade
 def apiRandomPorada(request):

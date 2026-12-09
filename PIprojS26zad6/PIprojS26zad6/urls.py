@@ -20,6 +20,10 @@ from asystent_sesji import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("accounts/", include("django.contrib.auth.urls")),
+    path("accounts/profile/", views.userProfile, name="profile"),
+    path("accounts/register/", views.userRegister, name="register"),
+
     path('time/', views.current_datetime, name="time"),
     path('kalendarz/', views.kalendarz, name="kalendarz"),
     #porada nie bedzie w url jednak chyba
@@ -34,6 +38,13 @@ urlpatterns = [
     path('api/randomprzesad/', views.apiRandomPrzesad, name="api/randomprzesad"),
     path('api/przesady/', views.apiPrzesady, name="api/przesady"),
     path('api/egzaminy/', views.apiEgzaminy, name="api/egzaminy"), #get i post w view
-    path('api/egzaminy/<int:examId>/', views.apiEgzaminyId, name="api/egzaminy/id") #patch i delete z id
+    path('api/egzaminy/<int:examId>/', views.apiEgzaminyId, name="api/egzaminy/id"), #patch i delete z id
+
+    path('events/', views.eventList, name="events"),
+    path('event/<int:event_id>/', views.eventDetail , name="eventDetail"),
+    path('event/<int:event_id>/comment/', views.commentAdd, name="commentAdd"),
+    path('event/<int:event_id>/vote/', views.eventVote, name="eventVote"),
+    path('comment/<int:comment_id>/vote/', views.commentVote, name="commentVote"),
+    path('event/<int:event_id>/assign/', views.eventAssignToggle, name="eventAssign"),
     
 ]
